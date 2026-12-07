@@ -1,0 +1,11 @@
+services:
+  frontend:
+    build:
+      context: .
+      args:
+        BACKEND_URL: ${STUDENT_API_URL:-http://host.docker.internal:5080}
+    environment:
+      STAFF_BACKEND_URL: ${STAFF_BACKEND_URL:-http://host.docker.internal:5081}
+    ports:
+      - "${FRONTEND_PORT:-3100}:3000"
+    restart: unless-stopped
