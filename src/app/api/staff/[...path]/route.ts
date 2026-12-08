@@ -26,7 +26,7 @@ async function handler(request: NextRequest, context: Context) {
       const me = await fetch(`${base}/api/v1/auth/me`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store", signal: AbortSignal.timeout(10000) });
       if (!me.ok) return NextResponse.json({ detail: "Сессия истекла. Войдите повторно" }, { status: 401 });
       const user = await me.json();
-      if (user.role !== "admin") return NextResponse.json({ detail: "Кабинет доступен только учебной части" }, { status: 403 });
+      if (user.role !== "admin" && user.role !== "teacher") return NextResponse.json({ detail: "Кабинет доступен только сотрудникам колледжа" }, { status: 403 });
     }
     const headers = new Headers();
     if (token && !login) headers.set("Authorization", `Bearer ${token}`);
@@ -38,7 +38,7 @@ async function handler(request: NextRequest, context: Context) {
     });
     if (login && upstream.ok) {
       const data = await upstream.json();
-      if (data.user?.role !== "admin") return NextResponse.json({ detail: "Эта учётная запись не относится к учебной части" }, { status: 403 });
+      if (data.user?.role !== "admin" && data.user?.role !== "teacher") return NextResponse.json({ detail: "Эта учётная запись не является сотрудником колледжа" }, { status: 403 });
       const response = NextResponse.json({ user: data.user });
       response.cookies.set(cookieName, data.accessToken, { httpOnly: true, secure: request.nextUrl.protocol === "https:", sameSite: "lax", path: "/", maxAge: 8 * 60 * 60 });
       response.headers.set("Cache-Control", "no-store");
